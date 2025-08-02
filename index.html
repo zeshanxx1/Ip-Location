@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Address Tracker - Professional Geolocation Tool</title>
+    <meta name="description" content="Professional IP Address Tracker with interactive maps, device detection, and comprehensive geolocation data">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+    
+    <!-- External Stylesheets -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading IP information...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="./assets/logo.svg" alt="IP Tracker" class="logo-icon">
+                    <h1>IP Address Tracker</h1>
+                </div>
+                <div class="header-controls">
+                    <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-card">
+                    <h2>Track Any IP Address</h2>
+                    <p>Enter an IP address to get detailed location and network information</p>
+                    
+                    <div class="search-form">
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="ipInput" 
+                                placeholder="Enter IP address (e.g., 8.8.8.8)" 
+                                class="ip-input"
+                                pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                            >
+                            <button id="searchBtn" class="search-btn">
+                                <i class="fas fa-search"></i>
+                                Track IP
+                            </button>
+                        </div>
+                        <button id="detectCurrentIP" class="detect-btn">
+                            <i class="fas fa-crosshairs"></i>
+                            Detect My IP
+                        </button>
+                    </div>
+
+                    <!-- Error Display -->
+                    <div id="errorDisplay" class="error-display hidden">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="results-grid">
+                    <!-- IP Information Card -->
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-globe"></i> IP Information</h3>
+                            <div class="card-actions">
+                                <button id="copyIPBtn" class="action-btn" title="Copy IP Address">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button id="downloadReportBtn" class="action-btn" title="Download Report">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>IP Address</label>
+                                <span id="displayIP" class="ip-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Location</label>
+                                <span id="displayLocation">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Coordinates</label>
+                                <span id="displayCoordinates">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>ISP/Organization</label>
+                                <span id="displayISP">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Timezone</label>
+                                <span id="displayTimezone">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Country Code</label>
+                                <span id="displayCountryCode">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Device Information Card -->
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-desktop"></i> Device Information</h3>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Browser</label>
+                                <span id="displayBrowser">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Operating System</label>
+                                <span id="displayOS">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Device Type</label>
+                                <span id="displayDevice">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>CPU Architecture</label>
+                                <span id="displayCPU">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Engine</label>
+                                <span id="displayEngine">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>User Agent</label>
+                                <span id="displayUserAgent" class="truncated">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Section -->
+                <div class="map-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-map-marked-alt"></i> Location Map</h3>
+                        <div class="map-controls">
+                            <button id="fullscreenMap" class="action-btn" title="Fullscreen Map">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="map" class="map-container"></div>
+                </div>
+            </section>
+
+            <!-- Search History Section -->
+            <section class="history-section">
+                <div class="history-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Search History</h3>
+                        <button id="clearHistoryBtn" class="clear-btn">
+                            <i class="fas fa-trash"></i>
+                            Clear History
+                        </button>
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <p>No search history yet. Start by tracking an IP address!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2025 IP Address Tracker. Built with modern web technologies.</p>
+                <div class="footer-links">
+                    <a href="https://github.com" target="_blank" rel="noopener">
+                        <i class="fab fa-github"></i>
+                        GitHub
+                    </a>
+                    <a href="https://vercel.com" target="_blank" rel="noopener">
+                        <i class="fas fa-external-link-alt"></i>
+                        Deploy on Vercel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- External Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ua-parser-js@1.0.37/dist/ua-parser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+</html>
